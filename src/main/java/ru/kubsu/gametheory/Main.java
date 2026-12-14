@@ -1,13 +1,43 @@
 package ru.kubsu.gametheory;
 
+import javax.swing.SwingUtilities;
+import javax.swing.UIManager;
+import java.awt.GraphicsEnvironment;
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Главный класс приложения для запуска симуляции, обучения и сбора экспериментальных данных.
+ * Главный класс приложения: запускает интерактивный графический интерфейс (по умолчанию)
+ * или пакетный консольный режим при передаче флага --cli.
  */
 public class Main {
     public static void main(String[] args) {
+        boolean cliMode = GraphicsEnvironment.isHeadless();
+        for (String arg : args) {
+            if ("--cli".equalsIgnoreCase(arg)) {
+                cliMode = true;
+                break;
+            }
+        }
+
+        if (cliMode) {
+            runCli();
+            return;
+        }
+
+        SwingUtilities.invokeLater(() -> {
+            try {
+                UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
+            } catch (Exception ignored) {
+            }
+            new SimulatorUI().setVisible(true);
+        });
+    }
+
+    /**
+     * Пакетный консольный режим для воспроизведения экспериментов и генерации CSV-отчетов.
+     */
+    public static void runCli() {
         System.out.println("==========================================================================");
         System.out.println("  МОДЕЛИРОВАНИЕ МНОГОАГЕНТНОЙ СИСТЕМЫ Q-ОБУЧЕНИЯ (КубГУ ФКТИПМ)");
         System.out.println("==========================================================================");

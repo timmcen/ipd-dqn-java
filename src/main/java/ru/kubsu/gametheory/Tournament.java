@@ -73,25 +73,38 @@ public class Tournament {
      */
     public static void trainSelfPlay(DQNAgent a1, DQNAgent a2, int episodes, int roundsPerEpisode,
                                      int memoryLength, String csvPath, ConvergenceCallback callback) {
+        trainSelfPlay(a1, a2, episodes, roundsPerEpisode, memoryLength, csvPath, 100, callback);
+    }
+
+    /**
+     * Обучение двух нейросетевых агентов по схеме Self-Play с настраиваемым шагом уведомления.
+     */
+    public static void trainSelfPlay(DQNAgent a1, DQNAgent a2, int episodes, int roundsPerEpisode,
+                                     int memoryLength, String csvPath, int callbackStep, ConvergenceCallback callback) {
         a1.setTraining(true);
         a2.setTraining(true);
 
         try {
-            Files.createDirectories(Paths.get(csvPath).getParent());
+            if (csvPath != null) {
+                Files.createDirectories(Paths.get(csvPath).getParent());
+            }
         } catch (IOException ignored) {}
 
-        try (PrintWriter writer = new PrintWriter(new FileWriter(csvPath))) {
-            writer.println("epoch,epsilon,reward1,reward2,coop1,coop2");
+        try (PrintWriter writer = csvPath != null ? new PrintWriter(new FileWriter(csvPath)) : null) {
+            if (writer != null) {
+                writer.println("epoch,epsilon,reward1,reward2,coop1,coop2");
+            }
 
             for (int ep = 1; ep <= episodes; ep++) {
                 MatchResult res = playMatch(a1, a2, roundsPerEpisode, memoryLength, true);
-                
-                // Записываем каждый раунд в CSV
-                writer.printf(Locale.US, "%d,%.5f,%.4f,%.4f,%.4f,%.4f%n",
-                        ep, a1.getEpsilon(), res.avgReward1(), res.avgReward2(),
-                        res.coopRate1(), res.coopRate2());
 
-                if (callback != null && (ep % 100 == 0 || ep == 1 || ep == episodes)) {
+                if (writer != null) {
+                    writer.printf(Locale.US, "%d,%.5f,%.4f,%.4f,%.4f,%.4f%n",
+                            ep, a1.getEpsilon(), res.avgReward1(), res.avgReward2(),
+                            res.coopRate1(), res.coopRate2());
+                }
+
+                if (callback != null && (ep % callbackStep == 0 || ep == 1 || ep == episodes)) {
                     callback.onEpoch(ep, a1.getEpsilon(), res.avgReward1(), res.avgReward2(),
                             res.coopRate1(), res.coopRate2());
                 }

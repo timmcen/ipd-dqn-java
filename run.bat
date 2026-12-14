@@ -46,5 +46,6 @@ if %errorlevel% neq 0 (
 )
 
 chcp 65001 > nul
-"%JAVA_CMD%" -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -Dstderr.encoding=UTF-8 -cp bin ru.kubsu.gametheory.Main
-pause
+"%JAVA_CMD%" -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -Dstderr.encoding=UTF-8 -cp bin ru.kubsu.gametheory.Main %*
+if %errorlevel% neq 0 pause
+if /i "%~1"=="--cli" pause
